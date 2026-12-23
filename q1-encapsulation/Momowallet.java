@@ -19,4 +19,37 @@ public Momowallet(String ownerName, String phoneNumber, String pin) {
     this.pin = pin;
     this.balance = 0.0;
 }
+public boolean deposit(double amount) {
+    if (amount <= 0) {
+        return false;
+    }
+    balance += amount;
+    transactionCount++;
+    return true;
+    }
+    public boolean withdraw(double amount, String pin) {
+        if (!this.pin.equals(pin)) {
+            return false;
+        }
+        if (amount <= 0 || amount > balance || withdrawnToday + amount > DAILY_LIMIT) {
+            return false;
+        }
+        balance -= amount;
+        withdrawnToday += amount;
+        transactionCount++;
+        return true;
+    }
+    public boolean transfer(Momowallet to, double amount, String pin) {
+        if (!this.pin.equals(pin)) {
+            return false;
+        }
+        if (amount <= 0 || amount > balance || withdrawnToday + amount > DAILY_LIMIT) {
+            return false;
+        }
+        balance -= amount;
+        to.balance += amount;
+        withdrawnToday += amount;
+        transactionCount++;
+        return true;
+    }
 }
