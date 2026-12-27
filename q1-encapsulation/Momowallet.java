@@ -1,37 +1,42 @@
-public class Momowallet { 
-private String ownerName;
-private final String phoneNumber;
-private String pin;
-private double balance;
-private double withdrawnToday;
-private int transactionCount;
-public static final double DAILY_LIMIT = 5000.0;
 
-public Momowallet(String ownerName, String phoneNumber, String pin) {
-   if(phoneNumber == null || phoneNumber.length() != 10 || !phoneNumber.matches("0[0-9]{9}")) {
-        throw new IllegalArgumentException("Invalid phone number. It must be a 10 digit number.");
+public class Momowallet {
+    private String ownerName;
+    private final String phoneNumber;
+    private String pin;
+    private double balance;
+    private double withdrawnToday;
+    private int transactionCount;
+    public static final double DAILY_LIMIT = 5000.0;
+
+    public Momowallet(String ownerName, String phoneNumber, String pin) {
+        if (phoneNumber == null || !phoneNumber.matches("0[0-9]{9}")) {
+            throw new IllegalArgumentException("Expected 10 digits starting with 0");
+        }
+        if (!validPin(pin)) {
+            throw new IllegalArgumentException("Expected a four-digit PIN");
+        }
+        this.ownerName = ownerName;
+        this.phoneNumber = phoneNumber;
+        this.pin = pin;
+        this.balance = 0.0;
     }
-    if(pin == null || pin.length() != 4 || !pin.matches("[0-9]{4}")) {
-        throw new IllegalArgumentException("Invalid PIN. It must be a 4 digit number.");
+
+    private static boolean validPin(String value) {
+        return value != null && value.matches("[0-9]{4}");
     }
-    this.ownerName = ownerName;
-    this.phoneNumber = phoneNumber;
-    this.pin = pin;
-    this.balance = 0.0;
-}
-public boolean deposit(double amount) {
-    if (amount <= 0) {
-        return false;
+
+    public boolean deposit(double amount) {
+        if (amount <= 0 || !Double.isFinite(balance + amount)) {
+            return false;
+        }
+        balance += amount;
+        transactionCount++;
+        return true;
     }
-    balance += amount;
-    transactionCount++;
-    return true;
-    }
+
     public boolean withdraw(double amount, String pin) {
-        if (!this.pin.equals(pin)) {
-            return false;
-        }
-        if (amount <= 0 || amount > balance || withdrawnToday + amount > DAILY_LIMIT) {
+        if (!this.pin.equals(pin) || !Double.isFinite(amount) || amount <= 0
+                || amount > balance || withdrawnToday + amount > DAILY_LIMIT) {
             return false;
         }
         balance -= amount;
@@ -39,17 +44,34 @@ public boolean deposit(double amount) {
         transactionCount++;
         return true;
     }
+
     public boolean transfer(Momowallet to, double amount, String pin) {
-        if (!this.pin.equals(pin)) {
+        if (to == null || to == this || !withdraw(amount, pin)) {
             return false;
         }
-        if (amount <= 0 || amount > balance || withdrawnToday + amount > DAILY_LIMIT) {
+        return to.deposit(amount);
+    }
+
+    public boolean changePin(String oldPin, String newPin) {
+        if (!pin.equals(oldPin) || !validPin(newPin)) {
             return false;
         }
-        balance -= amount;
-        to.balance += amount;
-        withdrawnToday += amount;
-        transactionCount++;
+        pin = newPin;
         return true;
+    }
+
+    public String getOwnerName() { return ownerName; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public double getBalance() { return balance; }
+    public int getTransactionCount() { return transactionCount; }
+
+    public String getMaskedPhone() {
+        return phoneNumber.substring(0, 3) + "****" + phoneNumber.substring(7);
+    }
+
+    @Override
+    public String toString() {
+        return String.format(java.util.Locale.ROOT, "%s (%s): GHS %.2f",
+                ownerName, getMaskedPhone(), balance);
     }
 }

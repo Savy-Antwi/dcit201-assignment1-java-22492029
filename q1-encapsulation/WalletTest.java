@@ -1,4 +1,3 @@
-// Nana Antwi Gyasi | 22492029 | Question 1 | AI-assisted reference
 public class WalletTest {
     private static void check(String label, boolean result) {
         if (!result) throw new AssertionError(label);
@@ -36,8 +35,10 @@ public class WalletTest {
             System.out.println("Invalid phone caught: " + ex.getMessage());
         }
         try {
-            new Momowallet("Test", "0241234567", "123");
-            throw new AssertionError("Accepted invalid PIN");
+            Momowallet invalidPinWallet = new Momowallet("Test", "0241234567", "123");
+            if (invalidPinWallet != null) {
+                throw new AssertionError("Accepted invalid PIN");
+            }
         } catch (IllegalArgumentException ex) {
             System.out.println("Invalid PIN caught: " + ex.getMessage());
         }
